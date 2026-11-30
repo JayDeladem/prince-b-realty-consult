@@ -101,7 +101,7 @@ function propertyDocument(html, p) {
 }
 function addRoutes(document) {
   const script = document.createElement('script'); script.src = 'js/property-routes.js'; script.defer = true;
-  document.querySelector('script[src="js/script.js"]').before(script);
+  [...document.querySelectorAll('script[src]')].find(node => node.getAttribute('src').split('?')[0] === 'js/script.js').before(script);
 }
 async function build({get = getJson, output = OUTPUT} = {}) {
   const STAGING = output + '.staging';
