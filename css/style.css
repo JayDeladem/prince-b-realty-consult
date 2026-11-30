@@ -10,6 +10,37 @@
    2. GENERAL RESET AND VARIABLES
 ========================================= */
 
+.contact-result {
+    width: min(440px, calc(100% - 32px));
+    max-height: calc(100dvh - 32px);
+    margin: auto;
+    padding: 32px;
+    border: 1px solid var(--gold);
+    border-radius: 16px;
+    background: #fff;
+    color: var(--primary);
+    text-align: center;
+    box-shadow: 0 24px 80px #0004;
+}
+.contact-result::backdrop { background: rgb(11 41 35 / 65%); }
+.contact-result-icon {
+    display: inline-grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    margin-bottom: 16px;
+    border-radius: 50%;
+    background: #e8f3ed;
+    color: var(--primary);
+    font-size: 28px;
+    font-weight: 700;
+}
+.contact-result[data-state="error"] .contact-result-icon { background: #fcebea; color: #a12b24; }
+.contact-result h2 { font-size: 1.5rem; margin-bottom: 12px; }
+.contact-result p { font-size: 1rem; line-height: 1.6; margin-bottom: 24px; }
+.contact-result .btn { min-width: 140px; }
+.contact-result .btn:focus-visible { outline: 3px solid var(--primary); outline-offset: 4px; }
+
 :root {
     --primary: #123b32;
     --primary-dark: #0b2923;

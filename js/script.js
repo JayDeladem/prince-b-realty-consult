@@ -209,6 +209,20 @@ const contactForm = document.querySelector("#contact-form");
 if (contactForm) {
     const button = contactForm.querySelector('button[type="submit"]');
     const status = document.querySelector('#contact-status');
+    const result = document.querySelector('#contact-result');
+    let resultFailed = false;
+    const showResult = (failed) => {
+        resultFailed = failed;
+        result.dataset.state = failed ? 'error' : 'success';
+        result.querySelector('.contact-result-icon').textContent = failed ? '!' : '\u2713';
+        result.querySelector('h2').textContent = failed ? 'Message could not be sent' : 'Message sent';
+        result.querySelector('p').textContent = status.textContent;
+        result.querySelector('button').textContent = failed ? 'Return to form' : 'Close';
+        result.showModal();
+    };
+    result.addEventListener('close', () => {
+        (resultFailed ? contactForm.elements.message : button).focus();
+    });
     let pending = false;
     contactForm.addEventListener('submit', async function (event) {
         event.preventDefault();
@@ -236,6 +250,7 @@ if (contactForm) {
             button.disabled = false;
             button.textContent = label;
             contactForm.removeAttribute('aria-busy');
+            showResult(status.textContent !== 'Your message has been sent successfully.');
         }
     });
 }
