@@ -9,34 +9,52 @@ function listingLink(record) {
     if (typeof record.url !== 'string' || !record.url.trim()) return null;
     const url = new URL(record.url, location.href);
     if (url.protocol !== 'https:' || url.origin !== 'https://jaydeladem.github.io') return null;
+    if (url.pathname === '/prince-b-realty-consult/property-details.html' && window.WCMPropertyRoutes?.[url.searchParams.get('id')]) {
+        return WCM.propertyUrl({ slug: url.searchParams.get('id') });
+    }
     return url.href;
 }
 catalogueReady.then(records => {
     document.querySelectorAll('.property-grid').forEach(grid => {
         grid.replaceChildren();
         const visible = records.filter(p => p.status === 'active' && (grid.dataset.featured !== 'true' || p.featured));
-        if (!visible.length) grid.append(element('p', '', 'No properties are currently published in this selection.'));
+        if (!visible.length) {
+            const message = element('p', 'content-unavailable', 'No properties are currently published in this selection.');
+            message.setAttribute('role', 'status');
+            grid.append(message);
+        }
         visible.forEach(p => {
             const card = element('article', 'property-card property-item');
             card.dataset.category = p.property_type;
             card.dataset.propertyId = p.id;
             const imageBox = element('div', 'property-image');
             const link = element('a');
-            link.href = 'property-details.html?id=' + encodeURIComponent(p.slug);
+            link.href = WCM.propertyUrl(p);
             const image = element('img'); image.src = p.images[0]; image.alt = p.image_alts?.[0] || p.title;
-            link.append(image); imageBox.append(link, element('span', 'sale-tag', 'FOR SALE'));
+            link.append(image); imageBox.append(link, element('span', 'sale-tag', p.listing_type === 'rent' ? 'FOR RENT' : 'FOR SALE'));
             const info = element('div', 'property-info');
-            info.append(element('h3', '', p.title), element('p', 'property-location', p.display_location), element('div', 'property-price', p.price));
+            const price = element('div', 'property-price', WCMPrice.displayGhsLabel(p.price));
+            const usdPrice = element('div', 'price-usd');
+            usdPrice.hidden = true;
+            WCMPrice.attach(usdPrice, p.price_ghs, p.price);
+            price.append(usdPrice);
+            info.append(element('h3', '', p.title), element('p', 'property-location', p.display_location), price);
             const meta = element('div', 'property-meta');
             [p.bedrooms == null ? null : `${p.bedrooms} Beds`, p.area_sqft ? `${p.area_sqft} sqft` : p.plot_dimensions].filter(Boolean).forEach(text => meta.append(element('span', '', text)));
             const details = element('a', 'btn btn-outline', 'View Details'); details.href = link.href;
-            info.append(meta, details); card.append(imageBox, info); grid.append(card);
+            info.append(meta, details); card.append(imageBox, info);
+            card.dataset.searchText = card.textContent.toLowerCase();
+            grid.append(card);
         });
     });
     propertyCards = document.querySelectorAll('.property-item');
     filterProperties();
 }).catch(() => {
-    document.querySelectorAll('.property-grid').forEach(grid => grid.replaceChildren(element('p', '', 'Properties are temporarily unavailable. Please try again or contact us.')));
+    document.querySelectorAll('.property-grid').forEach(grid => {
+        const message = element('p', 'content-unavailable', 'Properties are temporarily unavailable. Please try again or contact us.');
+        message.setAttribute('role', 'status');
+        grid.replaceChildren(message);
+    });
 });
 
 // PrinBot keeps conversation state in memory and uses the existing FastAPI contract.
@@ -180,10 +198,18 @@ async function sendMessage(message, retryBubble = null) {
     // Keep the input available so closing and reopening while loading can always focus it.
     if(!retryBubble) { messages.append(element('p', 'chat-question', message)); input.value = ''; }
     const pending = retryBubble || addBotMessage(''); pending.replaceChildren(); pending.classList.add('chat-loading');
-    pending.append(element('span', '', 'PrinBot is looking into that…'));
+    const typing = element('span', 'chat-typing');
+    typing.setAttribute('role', 'status');
+    typing.setAttribute('aria-label', 'PrinBot is typing');
+    for (let i = 0; i < 3; i++) {
+        const dot = element('span', '', '.');
+        dot.setAttribute('aria-hidden', 'true');
+        typing.append(dot);
+    }
+    pending.append(typing);
     keepLatestVisible();
     try {
-        const response = await fetch('https://property-chatbot-89ed.onrender.com/chat', {
+        const response = await fetch(WCM.chatUrl, {
             method:'POST', headers:{'Content-Type':'application/json'}, signal:AbortSignal.timeout(60000),
             body:JSON.stringify({message, previous_query:previousQuery, previous_listing_ids:previousIds})
         });
@@ -197,7 +223,7 @@ async function sendMessage(message, retryBubble = null) {
             let href; try { href = listingLink(p); } catch (_) { return; }
             if(!href) return;
             const card = element('a','chat-listing'); card.href = href;
-            card.append(element('span','chat-listing-label','EXPLORE PROPERTY'), element('strong','',p.title), element('span','',`${p.location} · ${p.price_ghs == null ? 'Price unknown' : 'GHS '+Number(p.price_ghs).toLocaleString()} · ${p.status === 'active' ? 'For sale' : 'Availability unknown'}`));
+            card.append(element('span','chat-listing-label','EXPLORE PROPERTY'), element('strong','',p.title), element('span','',`${p.location} · ${p.price_ghs == null ? 'Price unknown' : 'GH₵ '+Number(p.price_ghs).toLocaleString()} · ${p.status === 'active' ? 'For sale' : 'Availability unknown'}`));
             pending.append(card);
         });
         if(data.moderation !== 'threat') {

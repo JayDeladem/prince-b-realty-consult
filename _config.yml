@@ -1,4 +1,5 @@
-# Publish the public website and admin/ as static GitHub Pages assets.
+# Legacy branch/Jekyll configuration. Production uses .github/workflows/pages.yml
+# to publish only the verified dist/ artifact, including generated property pages.
 exclude:
   - README.md
   - node_modules

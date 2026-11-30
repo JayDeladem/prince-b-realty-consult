@@ -2,6 +2,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<meta name="robots" content="noindex, follow">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="View property details and contact Prince B Consult for enquiries and property viewings.">
@@ -10,6 +11,7 @@
     <link rel="icon" href="images/favi.ico" type="image/png">
     <link rel="stylesheet" href="css/style.css">
     <script src="js/config.js" defer></script>
+    <script src="js/pricing.js" defer></script>
     <script src="js/script.js" defer></script>
     <script src="js/catalogue.js" defer></script>
 </head>
@@ -78,11 +80,13 @@
                             <span class="property-status">PROPERTY INFORMATION</span>
                             <h2 id="detail-title">Property Title</h2>
                             <p id="detail-location">Property Location</p>
+                            <p id="detail-type"></p>
                         </div>
 
                         <div class="property-detail-price">
                             <span>Asking Price</span>
-                            <h2 id="detail-price">GHS 0</h2>
+                            <h2 id="detail-price">GH₵ 0</h2>
+                            <div id="detail-price-usd" class="price-usd" hidden></div>
                         </div>
                     </div>
 
@@ -100,6 +104,11 @@
                              class="property-thumbnail-gallery">
                             <!-- JavaScript inserts property thumbnails here -->
                         </div>
+
+                        <section id="property-video-gallery" class="property-video-gallery" aria-labelledby="property-video-title" hidden>
+                            <h2 id="property-video-title">Property videos</h2>
+                            <div id="property-video-list" class="property-video-list"></div>
+                        </section>
 
                     </div>
 
@@ -202,7 +211,7 @@
             <div>
                 <h3>Contact Us</h3>
                 <p>
-                    ✉ <a href="mailto:info@princebconsult.com">
+                    ✉ <a href="mailto:info@princebrealty.com">
                         info@princebrealty.com
                     </a>
                 </p>
@@ -212,6 +221,11 @@
                 <p>
                     ⌖ First Floor Agbotui Flat, Ashaiman Roundabout, G/A
                 </p>
+                <div class="footer-social-links">
+                    <a href="https://www.facebook.com/profile.php?id=61596739664784" target="_blank" rel="noopener noreferrer" aria-label="Facebook" title="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 8h3V4h-3c-3.3 0-5 2-5 5v3H6v4h3v6h4v-6h3l1-4h-4V9c0-.7.3-1 1-1z"/></svg></a>
+                    <a href="https://www.tiktok.com/@princebrealtyconsult?is_from_webapp=1&sender_device=pc" target="_blank" rel="noopener noreferrer" aria-label="TikTok" title="TikTok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.7 5.1c-.2-1-.8-1.9-1.6-2.5h-3v13.1a3 3 0 1 1-2.6-3V9.5a6.2 6.2 0 1 0 5.8 6.2V9.2c1.5 1.1 3.3 1.7 5.2 1.7V7.7c-1.8 0-3.4-.9-3.8-2.6z"/></svg></a>
+                    <a href="https://www.instagram.com/princebrealtyconsult/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1"/></svg></a>
+                </div>
             </div>
 
             <div>

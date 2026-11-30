@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
+    "build": "node tools/build.cjs",
+    "verify:seo": "node tools/verify-seo.cjs",
+    "verify:public": "node tools/check-public-access.cjs",
     "test": "node --test test/*.test.cjs",
     "preview": "node tools/preview.cjs"
   },

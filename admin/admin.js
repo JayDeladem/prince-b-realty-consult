@@ -57,29 +57,29 @@
   }));
   function heading(title,subtitle,kind) {
     const header=el('div',null,'page-heading'),text=el('div');text.append(el('p','WEBSITE CONTENT','eyebrow'),el('h1',title),el('p',subtitle,'muted'));header.append(text);
-    if(kind)header.append(navLink(kind==='properties'?'Add property':kind==='faqs'?'Add FAQ':'Add gallery item',`/admin/${kind}?new=1`));return header;
+    if(kind)header.append(navLink(kind==='properties'?'Add property':kind==='faqs'?'Add FAQ':kind==='services'?'Add service':'Add gallery item',`/admin/${kind}?new=1`));return header;
   }
   function image(src,alt,className) {const img=el('img',null,className);const url=media(src);if(url)img.src=url;img.alt=alt;img.loading='lazy';return img;}
   async function overview(version) {
-    const [properties,gallery,faqs]=await Promise.all([api.request('/admin/properties'),api.request('/admin/gallery'),api.request('/admin/faqs')]);
+    const [properties,gallery,faqs,services]=await Promise.all([api.request('/admin/properties'),api.request('/admin/gallery'),api.request('/admin/faqs'),api.request('/admin/services')]);
     if(version!==renderVersion)return;
     view.replaceChildren(heading('Overview','A clear view of your website, all in one place.'));
-    const actions=el('div',null,'overview-actions');actions.append(navLink('Add property','/admin/properties?new=1'),navLink('Add gallery item','/admin/gallery?new=1','button secondary'),navLink('Add FAQ','/admin/faqs?new=1','button secondary'));view.append(actions);
+    const actions=el('div',null,'overview-actions');actions.append(navLink('Add property','/admin/properties?new=1'),navLink('Add service','/admin/services?new=1','button secondary'),navLink('Add gallery item','/admin/gallery?new=1','button secondary'),navLink('Add FAQ','/admin/faqs?new=1','button secondary'));view.append(actions);
     const stats=el('div',null,'stats-grid');
     for(const [label,count] of [['Published properties',properties.filter(p=>p.publication_status==='published').length],['Property drafts',properties.filter(p=>p.publication_status==='draft').length],['Published gallery photos',gallery.filter(p=>p.publication_status==='published').length]]) {
       const card=el('article',null,'stat-card');card.append(el('p',label,'muted'),el('strong',String(count)));stats.append(card);
     }
     view.append(stats);
     const recent=el('section',null,'content-card');recent.append(el('h2','Recently updated'));
-    const all=[...properties.map(item=>({...item,kind:'properties'})),...gallery.map(item=>({...item,kind:'gallery'})),...faqs.map(item=>({...item,kind:'faqs'}))].sort((a,b)=>new Date(b.updated_at)-new Date(a.updated_at)||a.id.localeCompare(b.id)).slice(0,8);
+    const all=[...properties.map(item=>({...item,kind:'properties'})),...services.map(item=>({...item,kind:'services'})),...gallery.map(item=>({...item,kind:'gallery'})),...faqs.map(item=>({...item,kind:'faqs'}))].sort((a,b)=>new Date(b.updated_at)-new Date(a.updated_at)||a.id.localeCompare(b.id)).slice(0,8);
     if(!all.length)recent.append(el('p','No content yet. Add a property or gallery item to get started.','state'));
     else{
       const table=el('table');table.className='recent-table';const head=el('thead'),row=el('tr');['Name','Content type','Status','Last updated','Action'].forEach(label=>{const th=el('th',label);th.scope='col';row.append(th);});head.append(row);const body=el('tbody');
-      all.forEach(item=>{const tr=el('tr');const name=el('td',item.title||item.question),kind=el('td',item.kind==='properties'?'Property':item.kind==='faqs'?'FAQ':'Gallery'),statusCell=el('td'),updated=el('td'),action=el('td');statusCell.append(badge(item.publication_status));const time=el('time',date(item.updated_at));time.dateTime=item.updated_at;updated.append(time);action.append(navLink('Edit',`/admin/${item.kind}?edit=${encodeURIComponent(item.id)}`,'text-link'));tr.append(name,kind,statusCell,updated,action);body.append(tr);});
+      all.forEach(item=>{const tr=el('tr');const name=el('td',item.title||item.question),kind=el('td',item.kind==='properties'?'Property':item.kind==='services'?'Service':item.kind==='faqs'?'FAQ':'Gallery'),statusCell=el('td'),updated=el('td'),action=el('td');statusCell.append(badge(item.publication_status));const time=el('time',date(item.updated_at));time.dateTime=item.updated_at;updated.append(time);action.append(navLink('Edit',`/admin/${item.kind}?edit=${encodeURIComponent(item.id)}`,'text-link'));tr.append(name,kind,statusCell,updated,action);body.append(tr);});
       table.append(head,body);const wrap=el('div',null,'table-scroll');wrap.append(table);recent.append(wrap);
     }view.append(recent);
   }
-  function filteredItems(){const q=search.toLowerCase().trim();return items.filter(item=>(status==='all'||item.publication_status===status)&&`${item.title||item.question} ${item.category||''} ${item.location||''} ${item.display_location||''}`.toLowerCase().includes(q));}
+  function filteredItems(){const q=search.toLowerCase().trim();return items.filter(item=>(status==='all'||item.publication_status===status)&&`${item.title||item.question} ${item.description||''} ${item.category||''} ${item.location||''} ${item.display_location||''}`.toLowerCase().includes(q));}
   function renderList() {
     const list=document.querySelector('#items');list.replaceChildren();const visible=filteredItems();
     if(!visible.length){document.querySelector('#result-count').textContent='0 items';list.append(el('p',items.length?'No items match your search or status filter.':'No content yet. Add your first item.','state'));return;}
@@ -100,6 +100,15 @@
         const locationCell=el('td',item.display_location),price=el('td',item.price_ghs==null?item.price||'Price unknown':'GH₵ '+Number(item.price_ghs).toLocaleString(undefined,{maximumFractionDigits:2})),statusCell=el('td'),action=el('td');
         statusCell.append(badge(item.publication_status));action.append(navLink('Edit',`/admin/properties?edit=${encodeURIComponent(item.id)}`,'text-link'));row.append(name,locationCell,price,statusCell,action);body.append(row);
       });table.append(head,body);wrap.append(table);list.append(wrap);
+    }else if(moduleName==='services'){
+      const wrap=el('div',null,'table-scroll'),table=el('table'),head=el('thead'),headRow=el('tr'),body=el('tbody');
+      ['Service','Description','Order','Status','Action'].forEach(label=>{const th=el('th',label);th.scope='col';headRow.append(th);});head.append(headRow);
+      visible.forEach(item=>{
+        const row=el('tr');row.dataset.itemId=item.id;const name=el('td'),statusCell=el('td'),action=el('td');
+        name.append(el('strong',`${item.icon} ${item.title}`));statusCell.append(badge(item.publication_status));
+        action.append(navLink('Edit',`/admin/services?edit=${encodeURIComponent(item.id)}`,'text-link'));
+        row.append(name,el('td',item.description),el('td',String(item.sort_order)),statusCell,action);body.append(row);
+      });table.append(head,body);wrap.append(table);list.append(wrap);
     } else {
       const grid=el('div',null,'admin-gallery-grid');
       visible.forEach(item=>{const card=el('article',null,'gallery-admin-card');card.dataset.itemId=item.id;const details=el('div',null,'gallery-admin-info'),top=el('div',null,'card-meta');top.append(badge(item.publication_status),el('span','Order '+item.sort_order));details.append(top,el('h2',item.title),el('p',item.caption||'No caption','muted'),navLink('Edit',`/admin/gallery?edit=${encodeURIComponent(item.id)}`,'text-link'));card.append(image(item.image_url,item.alt,'gallery-thumbnail'),details);grid.append(card);});list.append(grid);
@@ -108,8 +117,8 @@
   }
   async function contentPage(kind,version) {
     const loaded=await api.request('/admin/'+kind);if(version!==renderVersion)return;items=loaded;search='';status='all';
-    view.replaceChildren(heading(kind==='properties'?'Properties':kind==='faqs'?'FAQs':'Gallery',kind==='properties'?'Manage the places your clients will call home.':kind==='faqs'?'Manage approved answers, display order and homepage questions.':'Share your projects, spaces and stories.',kind));
-    const toolbar=el('div',null,'list-toolbar');const searchLabel=el('label',kind==='properties'?'Search properties':kind==='faqs'?'Search FAQs':'Search gallery','search-label'),input=el('input');input.type='search';input.id='content-search';input.placeholder=kind==='properties'?'Search by title or location…':kind==='faqs'?'Search by question or category…':'Search by title…';searchLabel.append(input);
+    view.replaceChildren(heading(kind==='properties'?'Properties':kind==='services'?'Services':kind==='faqs'?'FAQs':'Gallery',kind==='properties'?'Manage the places your clients will call home.':kind==='services'?'Manage service descriptions, icons and display order.':kind==='faqs'?'Manage approved answers, display order and homepage questions.':'Share your projects, spaces and stories.',kind));
+    const toolbar=el('div',null,'list-toolbar');const searchLabel=el('label',kind==='properties'?'Search properties':kind==='services'?'Search services':kind==='faqs'?'Search FAQs':'Search gallery','search-label'),input=el('input');input.type='search';input.id='content-search';input.placeholder=kind==='properties'?'Search by title or location…':kind==='services'?'Search by service or description…':kind==='faqs'?'Search by question or category…':'Search by title…';searchLabel.append(input);
     input.addEventListener('input',()=>{search=input.value;renderList();});const filters=el('div',null,'status-filters');filters.setAttribute('role','group');filters.setAttribute('aria-label','Publication filter');
     for(const [value,label] of [['all','All'],['published','Published'],['draft','Drafts']]){const button=el('button',label);button.type='button';button.dataset.filter=value;button.setAttribute('aria-pressed',String(value===status));button.addEventListener('click',()=>{status=value;filters.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));renderList();});filters.append(button);}
     const count=el('span','', 'result-count');count.id='result-count';toolbar.append(searchLabel,filters,count);const list=el('div');list.id='items';view.append(toolbar,list);renderList();
@@ -119,10 +128,10 @@
   }
   async function render() {
     const version=++renderVersion;document.querySelector('#editor').hidden=true;view.hidden=false;view.setAttribute('aria-busy','true');view.replaceChildren(el('p','Loading content…','state'));
-    const path=new URL(WCMAdmin.logicalRoute(),location.origin).pathname;moduleName=path==='/admin/properties'?'properties':path==='/admin/gallery'?'gallery':path==='/admin/faqs'?'faqs':null;
+    const path=new URL(WCMAdmin.logicalRoute(),location.origin).pathname;moduleName=path==='/admin/properties'?'properties':path==='/admin/services'?'services':path==='/admin/gallery'?'gallery':path==='/admin/faqs'?'faqs':null;
     const managementPage=path==='/admin/users'?'users':path==='/admin/logs'?'logs':null;
     document.querySelectorAll('.sidebar nav a').forEach(link=>{if(new URL(WCMAdmin.logicalRoute(link.href),location.origin).pathname===path)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');});
-    document.title=(managementPage?managementPage==='users'?'Users':'System logs':moduleName?moduleName==='properties'?'Properties':moduleName==='faqs'?'FAQs':'Gallery':'Overview')+' | Prince B Content Manager';
+    document.title=(managementPage?managementPage==='users'?'Users':'System logs':moduleName?moduleName==='properties'?'Properties':moduleName==='services'?'Services':moduleName==='faqs'?'FAQs':'Gallery':'Overview')+' | Prince B Content Manager';
     try {
       if(managementPage){
         if(WCMAdmin.user.role!=='super_admin')throw new Error('Only a super admin can access this page.');

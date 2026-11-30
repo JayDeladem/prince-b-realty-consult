@@ -1,7 +1,7 @@
 /* Static GitHub Pages routing. All frontend paths resolve beside this script. */
 (function () {
   const base = new URL('./', document.currentScript?.src || location.href);
-  const modules = ['properties', 'gallery', 'faqs', 'users', 'logs'];
+  const modules = ['properties', 'services', 'gallery', 'faqs', 'users', 'logs'];
   window.WCMAdmin = window.WCMAdmin || {};
   Object.assign(WCMAdmin, {
     baseUrl: base.href,

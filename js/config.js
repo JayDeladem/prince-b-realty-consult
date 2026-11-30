@@ -1,7 +1,21 @@
 /* Shared public/admin API configuration. Includes /api/v1 exactly once.
    No keys, database URLs or staff credentials belong in frontend code. */
 window.WCM = {
-    apiBaseUrl: 'https://prince-b-wcm-backend.onrender.com/api/v1',
+    isLocal: ['127.0.0.1', 'localhost'].includes(window.location.hostname),
+    apiBaseUrl: ['127.0.0.1', 'localhost'].includes(window.location.hostname)
+        ? 'http://127.0.0.1:3000/api/v1'
+        : 'https://prince-b-wcm-backend.onrender.com/api/v1',
+    chatUrl: ['127.0.0.1', 'localhost'].includes(window.location.hostname)
+        ? 'http://127.0.0.1:8000/chat'
+        : 'https://property-chatbot-89ed.onrender.com/chat',
+    propertyUrl(record) {
+        const route = window.WCMPropertyRoutes?.[record.slug] || window.WCMPropertyRoutes?.[record.id];
+        if (route) {
+            const script = document.querySelector('script[src$="js/config.js"]');
+            return new URL(route, new URL('../', script.src)).href;
+        }
+        return 'property-details.html?id=' + encodeURIComponent(record.slug || record.id);
+    },
     async get(path) {
         if (!this.apiBaseUrl) throw new Error('The content API has not been configured.');
         const base = new URL(this.apiBaseUrl);

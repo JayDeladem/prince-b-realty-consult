@@ -70,7 +70,7 @@ function filterProperties() {
     propertyCards.forEach(function (card) {
 
         const cardCategory = card.dataset.category;
-        const cardText = card.textContent.toLowerCase();
+        const cardText = card.dataset.searchText || card.textContent.toLowerCase();
 
         const matchesCategory =
             selectedCategory === "all" ||
@@ -150,7 +150,7 @@ function openPropertyDetails(propertyCard) {
     if (propertyId) {
 
         window.location.href =
-            "property-details.html?id=" + encodeURIComponent(propertyId);
+            WCM.propertyUrl({ id: propertyId });
 
     }
 
@@ -338,7 +338,12 @@ const propertyId = urlParameters.get("id");
 
 // Find the selected property
 if (!document.querySelector('#property-details-content')) return;
-const selectedProperty = propertyId ? await WCM.get('/properties/' + encodeURIComponent(propertyId)) : null;
+const staticRecord = document.querySelector('#static-property-data');
+if (!staticRecord && propertyId && window.WCMPropertyRoutes?.[propertyId]) {
+    window.location.replace(WCM.propertyUrl({ slug: propertyId }));
+    return;
+}
+const selectedProperty = staticRecord ? JSON.parse(staticRecord.textContent) : propertyId ? await WCM.get('/properties/' + encodeURIComponent(propertyId)) : null;
 document.querySelector('#property-loading').hidden = true;
 
 // Get the property details page elements
@@ -353,7 +358,7 @@ if (detailsContent && notFoundMessage) {
     // Check whether the selected property exists
     if (selectedProperty) {
         detailsContent.hidden = false;
-        document.querySelectorAll(".property-status").forEach(el => { el.textContent = selectedProperty.status === "active" ? "FOR SALE" : "Unavailable"; });
+        document.querySelectorAll(".property-status").forEach(el => { el.textContent = selectedProperty.status === "active" ? (selectedProperty.listing_type === "rent" ? "FOR RENT" : "FOR SALE") : "Unavailable"; });
 
         // Display the property title
         document.querySelector("#detail-title").textContent =
@@ -361,11 +366,17 @@ if (detailsContent && notFoundMessage) {
 
         // Display the property price
         document.querySelector("#detail-price").textContent =
-            selectedProperty.price;
+            WCMPrice.displayGhsLabel(selectedProperty.price);
+        WCMPrice.attach(
+            document.querySelector("#detail-price-usd"),
+            selectedProperty.price_ghs,
+            selectedProperty.price
+        );
 
         // Display the property location
         document.querySelector("#detail-location").textContent =
             selectedProperty.display_location;
+        document.querySelector('#detail-type').textContent = 'Property type: ' + selectedProperty.property_type;
 
         // Display the property description
         document.querySelector("#detail-description").textContent =
@@ -384,6 +395,7 @@ if (detailsContent && notFoundMessage) {
         const thumbnailGallery = document.querySelector(
             "#property-thumbnail-gallery"
         );
+        thumbnailGallery.replaceChildren();
 
         selectedProperty.images.forEach(function (image, index) {
 
@@ -416,9 +428,25 @@ if (detailsContent && notFoundMessage) {
 
         });
 
+        const videoGallery=document.querySelector('#property-video-gallery');
+        const videoList=document.querySelector('#property-video-list');
+        const videos=Array.isArray(selectedProperty.videos)?selectedProperty.videos:[];
+        videoList.replaceChildren();
+        videos.forEach(function(url,index){
+            const video=document.createElement('video');
+            video.controls=true;
+            video.playsInline=true;
+            video.preload='metadata';
+            video.src=url;
+            video.setAttribute('aria-label',selectedProperty.title+' video '+(index+1));
+            videoList.appendChild(video);
+        });
+        videoGallery.hidden=videos.length===0;
+
 
         // Display the property features
         const featuresList = document.querySelector("#detail-features");
+        featuresList.replaceChildren();
 
         selectedProperty.features.forEach(function (feature) {
 

@@ -1,0 +1,57 @@
+{
+  "reviewedOn": "2026-11-30",
+  "sources": {
+    "services": "https://jaydeladem.github.io/prince-b-realty-consult/services.html",
+    "faqs": "faqs.json: faq-02, faq-03, faq-04, faq-07, faq-15, faq-16, faq-24",
+    "contact": "contact.html: telephone, email, office address and WhatsApp"
+  },
+  "services": [
+    {
+      "title": "Property Valuation",
+      "icon": "⚖",
+      "description": "Prince B Realty Consult offers property valuation to help estimate the market value of land, houses and commercial properties for sales, purchases and investment planning. To request a valuation, provide the property's location, type, size and the purpose of the valuation.",
+      "evidence": ["services", "faqs:faq-24"]
+    },
+    {
+      "title": "Buying and Selling",
+      "icon": "⌂",
+      "description": "We assist clients who want to buy or sell property. Buyers can request help identifying properties by sharing their preferred location, budget and property type. Sellers can enquire about marketing support and provide the property's location, features, asking price, photographs and available ownership documentation.",
+      "evidence": ["services", "faqs:faq-07", "faqs:faq-15", "faqs:faq-16"]
+    },
+    {
+      "title": "Property Registration and Permitting",
+      "icon": "▤",
+      "description": "We assist with property documentation and the processes involved in registration and obtaining relevant permits, subject to applicable requirements. Clients can contact us to discuss their documentation and registration or permitting needs.",
+      "evidence": ["services"]
+    },
+    {
+      "title": "Real Estate Investment Appraisal",
+      "icon": "📊",
+      "description": "We help clients assess property investment opportunities by considering costs, expected returns, risks and other factors affecting investment decisions. Clients can request a discussion of a property investment opportunity.",
+      "evidence": ["services", "faqs:faq-02"]
+    },
+    {
+      "title": "Real Estate Market Research",
+      "icon": "⌕",
+      "description": "We provide property market information and research to help clients understand market conditions, property trends, demand and investment opportunities. Contact us to discuss the location or property market you would like to understand.",
+      "evidence": ["services", "faqs:faq-02"]
+    },
+    {
+      "title": "Feasibility Studies",
+      "icon": "▥",
+      "description": "We help evaluate proposed property developments by considering practical, financial and market feasibility before major investment decisions. Clients can enquire about a feasibility study for a proposed development.",
+      "evidence": ["services", "faqs:faq-02"]
+    },
+    {
+      "title": "Mortgage Brokerage",
+      "icon": "▣",
+      "description": "We help clients understand available mortgage financing options and connect with relevant financing providers for their property needs. Contact us to discuss the mortgage brokerage assistance available.",
+      "evidence": ["services", "faqs:faq-02"]
+    }
+  ],
+  "serviceArea": "Prince B Realty Consult is based in Ashaiman, Greater Accra, Ghana. Contact us to confirm property availability and whether we can assist with a search in your preferred location.",
+  "address": "First Floor, Agbotui Flat, Ashaiman Roundabout, Greater Accra Region, Ghana",
+  "phone": "+233540179637",
+  "phoneLabel": "+233 54 017 9637",
+  "email": "info@princebrealty.com"
+}
