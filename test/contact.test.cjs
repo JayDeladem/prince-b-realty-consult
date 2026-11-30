@@ -15,7 +15,7 @@ for(const width of [390,1440]) test(`contact pending, success and retry at ${wid
  const tick=()=>new Promise(r=>setImmediate(r));
  fill();submit();assert(button.disabled);assert.equal(button.textContent,'Sending\u2026');submit();assert.equal(calls,1);
  resolve({ok:true,json:async()=>({success:true})});await tick();assert.equal(form.elements.name.value,'');assert.equal(status.textContent,'Your message has been sent successfully.');assert(!button.disabled);
- const dialog=w.document.querySelector('#contact-result');assert(dialog.open);assert.equal(dialog.dataset.state,'success');assert.equal(dialog.querySelector('p').textContent,status.textContent);dialog.close();assert.equal(w.document.activeElement,button);
+ const dialog=w.document.querySelector('#contact-result');assert(dialog.open);assert.equal(dialog.dataset.state,'success');assert.equal(status.closest('dialog'),dialog);assert.equal(dialog.querySelector('p').textContent,status.textContent);dialog.close();assert.equal(w.document.activeElement,button);
  fill();submit();resolve({ok:false});await tick();assert.equal(form.elements.message.value,'Hello team');assert.match(status.textContent,/Please try again/);assert(!button.disabled);
  assert(dialog.open);assert.equal(dialog.dataset.state,'error');assert.equal(dialog.querySelector('button').textContent,'Return to form');dialog.close();assert.equal(w.document.activeElement,form.elements.message);
  form.elements.email.value='invalid';submit();assert.equal(calls,2);

@@ -216,7 +216,6 @@ if (contactForm) {
         result.dataset.state = failed ? 'error' : 'success';
         result.querySelector('.contact-result-icon').textContent = failed ? '!' : '\u2713';
         result.querySelector('h2').textContent = failed ? 'Message could not be sent' : 'Message sent';
-        result.querySelector('p').textContent = status.textContent;
         result.querySelector('button').textContent = failed ? 'Return to form' : 'Close';
         result.showModal();
     };
