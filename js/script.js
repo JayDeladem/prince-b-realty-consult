@@ -207,53 +207,37 @@ detailsButtons.forEach(function(button) {
 const contactForm = document.querySelector("#contact-form");
 
 if (contactForm) {
-
-    contactForm.addEventListener("submit", function (event) {
-
-        // Prevent the default form submission
+    const button = contactForm.querySelector('button[type="submit"]');
+    const status = document.querySelector('#contact-status');
+    let pending = false;
+    contactForm.addEventListener('submit', async function (event) {
         event.preventDefault();
-
-        // Get the form values
-        const name = document.querySelector("#name").value.trim();
-        const phone = document.querySelector("#phone").value.trim();
-        const email = document.querySelector("#email").value.trim();
-        const message = document.querySelector("#message").value.trim();
-
-        // Check whether all fields are filled
-        if (!name || !phone || !email || !message) {
-
-            alert("Please complete all the fields.");
-            return;
-
+        if (pending || !contactForm.reportValidity()) return;
+        const values = Object.fromEntries(['name', 'phone', 'email', 'message'].map(key =>
+            [key, contactForm.elements[key].value.trim()]));
+        pending = true;
+        const label = button.textContent;
+        button.disabled = true;
+        button.textContent = 'Sending\u2026';
+        contactForm.setAttribute('aria-busy', 'true');
+        status.textContent = '';
+        try {
+            const response = await fetch(window.WCM.apiBaseUrl.replace(/\/$/, '') + '/contact', {
+                method:'POST', credentials:'omit', headers:{'Content-Type':'application/json'},
+                body:JSON.stringify(values), signal:AbortSignal.timeout(35000),
+            });
+            if (!response.ok || (await response.json()).success !== true) throw new Error('Send failed');
+            contactForm.reset();
+            status.textContent = 'Your message has been sent successfully.';
+        } catch {
+            status.textContent = 'Unable to send your message. Please try again. If you tried several times, wait 15 minutes before retrying.';
+        } finally {
+            pending = false;
+            button.disabled = false;
+            button.textContent = label;
+            contactForm.removeAttribute('aria-busy');
         }
-
-        // Check whether the email address is valid
-        const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-        if (!emailPattern.test(email)) {
-
-            alert("Please enter a valid email address.");
-            return;
-
-        }
-
-        // Prepare the email content
-        const subject = encodeURIComponent("Website Enquiry - " + name);
-
-        const body = encodeURIComponent(
-            "Name: " + name + "\n" +
-            "Phone: " + phone + "\n" +
-            "Email: " + email + "\n\n" +
-            "Message:\n" + message
-        );
-
-        // Open the user's default email application
-        window.location.href =
-            "mailto:info@princebrealty.com?subject=" +
-            subject + "&body=" + body;
-
     });
-
 }
 
 
