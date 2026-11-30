@@ -198,7 +198,15 @@ async function sendMessage(message, retryBubble = null) {
     // Keep the input available so closing and reopening while loading can always focus it.
     if(!retryBubble) { messages.append(element('p', 'chat-question', message)); input.value = ''; }
     const pending = retryBubble || addBotMessage(''); pending.replaceChildren(); pending.classList.add('chat-loading');
-    pending.append(element('span', '', 'PrinBot is looking into that…'));
+    const typing = element('span', 'chat-typing');
+    typing.setAttribute('role', 'status');
+    typing.setAttribute('aria-label', 'PrinBot is typing');
+    for (let i = 0; i < 3; i++) {
+        const dot = element('span', '', '.');
+        dot.setAttribute('aria-hidden', 'true');
+        typing.append(dot);
+    }
+    pending.append(typing);
     keepLatestVisible();
     try {
         const response = await fetch(WCM.chatUrl, {
