@@ -13,7 +13,8 @@
     }
     function loadFAQs() {
         if (!cataloguePromise) {
-            cataloguePromise = WCM.get('/faqs').then(records => {
+            const snapshot = document.querySelector('#static-faq-data');
+            cataloguePromise = (snapshot ? Promise.resolve().then(() => JSON.parse(snapshot.textContent)) : WCM.get('/faqs')).then(records => {
                 if (!Array.isArray(records)) throw new Error('Invalid FAQ response');
                 const ids = new Set();
                 for (const record of records) {
@@ -98,7 +99,7 @@
             const selected = featured ? records.filter(record => record.featured === true).slice(0, 5) : records;
             mount.replaceChildren();
             if (!selected.length) {
-                const empty = node('p', 'faq-state', featured ? 'No featured questions have been published yet.' : 'No FAQs have been published yet. Please contact our team with your questions.');
+                const empty = node('p', 'faq-state content-unavailable', featured ? 'No featured questions have been published yet.' : 'No FAQs have been published yet. Please contact our team with your questions.');
                 empty.setAttribute('role', 'status'); mount.append(empty);
             } else if (featured) {
                 selected.forEach(record => mount.append(accordion(record)));
@@ -117,7 +118,7 @@
             }
             openHash();
         } catch (_) {
-            const error = node('div', 'faq-state faq-unavailable');
+            const error = node('div', 'faq-state faq-unavailable content-unavailable');
             const message = node('p', '', 'Frequently asked questions are temporarily unavailable. Please try again or contact our team.');
             message.setAttribute('role', 'status');
             const retry = node('button', 'btn btn-outline', 'Try again'); retry.type = 'button';

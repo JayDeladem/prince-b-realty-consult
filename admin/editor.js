@@ -2,11 +2,12 @@
   const { el, badge, media, notify, api } = WCMAdmin;
   const form = document.querySelector('#content-form');
   let kind = 'properties', current = null, onSaved = null;
+  const maxVideoSize=50*1024*1024,maxVideosPerProperty=5;
   const shared = [ ['title','Title','text',true], ['sort_order','Display order','number',true] ];
   const propertyGroups = [
-    ['Property details', [shared[0], ['slug','Permanent slug','text',true,'Lowercase words separated by hyphens. This stays fixed after creation.'], ['location','Search location','text',true], ['display_location','Displayed location','text',true], ['property_type','Property type','select',true,['house','apartment','land']], ['status','Availability','select',true,['unknown','active','sold','reserved','unavailable']], shared[1], ['featured','Show in featured properties','checkbox']]],
-    ['Pricing and features', [['price','Displayed asking price','text',true,'Keep consistent with numeric price, for example GHS 850,000.'], ['price_ghs','Price in GH₵','number',false,'Leave blank if unknown.'], ['bedrooms','Bedrooms','number'], ['bathrooms','Bathrooms','number'], ['area_sqft','Area (sqft)','number'], ['plot_dimensions','Plot dimensions','text'], ['features','Features','lines',false,'One feature per line. Only include confirmed details.']]],
-    ['Photos', [['images','Image URLs','lines',true,'One absolute HTTPS URL per line, hosted on the website or durable media storage.'], ['image_alts','Image alt text','lines',false,'One description per line, in the same order as the photos.']]],
+    ['Property details', [shared[0], ['slug','Permanent slug','text',true,'Lowercase words separated by hyphens. This stays fixed after creation.'], ['location','Search location','text',true], ['display_location','Displayed location','text',true], ['property_type','Property type','select',true,['house','apartment','land']], ['listing_type','Listing type','select',true,[['sale','For Sale'],['rent','For Rent']]], ['status','Availability','select',true,['unknown','active','sold','reserved','unavailable']], shared[1], ['featured','Show in featured properties','checkbox']]],
+    ['Pricing and features', [['price','Displayed asking price','text',true,'Keep consistent with numeric price, for example GH₵ 850,000.'], ['price_ghs','Price in GH₵','number',false,'Leave blank if unknown.'], ['bedrooms','Bedrooms','number'], ['bathrooms','Bathrooms','number'], ['area_sqft','Area (sqft)','number'], ['plot_dimensions','Plot dimensions','text'], ['features','Features','lines',false,'One feature per line. Only include confirmed details.']]],
+    ['Photos and videos', [['images','Image URLs','lines',true,'One absolute HTTPS URL per line, hosted on the website or durable media storage.'], ['image_alts','Image alt text','lines',false,'One description per line, in the same order as the photos.'], ['videos','Property video URLs','lines',false,'Up to 5 MP4 or WebM videos. Upload them here or paste direct HTTPS video file URLs.']]],
     ['Description', [['description','Property description','textarea',true]]],
   ];
   const galleryGroups = [['Gallery details', [shared[0], ['image_url','Image URL','url',true,'Use an absolute HTTPS URL on durable media hosting.'], ['alt','Image alt text','text',true], ['caption','Caption','textarea'], ['category','Category (optional)','text'], shared[1]]]];
@@ -15,7 +16,13 @@
   ]],['Approved answer',[
     ['answer','Answer','textarea',true,'Preserve the approved wording. Separate paragraphs with a blank line; begin bullet items with • or -.'],
   ]]];
-  function groups() { return kind === 'properties' ? propertyGroups : kind==='faqs'?faqGroups:galleryGroups; }
+  const serviceGroups=[['Service details',[
+    ['icon','Icon or symbol','text',true,'Use a short symbol or emoji.'],
+    shared[0],
+    ['description','Description','textarea',true],
+    shared[1],
+  ]]];
+  function groups() { return kind === 'properties' ? propertyGroups : kind==='faqs'?faqGroups:kind==='services'?serviceGroups:galleryGroups; }
   function fields() { return groups().flatMap(([,items])=>items); }
   function showFieldError(key, message) {
     const name = key.split('.')[0], input = form.elements.namedItem(name);
@@ -28,7 +35,7 @@
     document.querySelector('#form-error').hidden=true;
   }
   function updatePreview() {
-    if(kind==='faqs')return;
+    if(!['properties','gallery'].includes(kind))return;
     const value = kind==='properties' ? form.elements.images.value.split('\n')[0].trim() : form.elements.image_url.value.trim();
     const src=media(value), image=document.querySelector('#image-preview'), note=document.querySelector('#preview-note');
     if(src) { image.hidden=false; image.src=src; note.textContent='Preview of your first image'; }
@@ -46,7 +53,7 @@
     }
     return data;
   }
-  function publicUrl(item) { return kind==='properties'?item.url:new URL(kind==='faqs'?'faq.html#'+encodeURIComponent(item.id):'gallery.html#our-gallery',WCMAdmin.siteUrl).href; }
+  function publicUrl(item) { return kind==='properties'?item.url:new URL(kind==='faqs'?'faq.html#'+encodeURIComponent(item.id):kind==='services'?'services.html#services-list':'gallery.html#our-gallery',WCMAdmin.siteUrl).href; }
   function setBusy(value) {
     WCMAdmin.busy=value; form.setAttribute('aria-busy',String(value));
     form.querySelectorAll('button').forEach(button=>button.disabled=value);
@@ -76,6 +83,32 @@
         }
         feedback.textContent=`${uploaded===1?'Image uploaded':'Images uploaded'}. Save or publish this item to attach ${uploaded===1?'it':'them'} to the website.`;
       }catch(error){feedback.textContent=`${uploaded?uploaded+' image(s) uploaded. ':''}${error.message}`;}
+      finally{setBusy(false);input.value='';}
+    });
+    box.append(label,input,help,feedback);return box;
+  }
+  function videoUploadControl() {
+    const box=el('div',null,'upload-box'),label=el('label','Upload property videos'),input=el('input');
+    input.type='file';input.id='upload-videos';input.accept='video/mp4,video/webm';input.multiple=true;label.htmlFor=input.id;
+    const help=el('p','MP4 or WebM · up to 50 MB each · maximum 5 videos per property.','field-hint');
+    const feedback=el('p',null,'upload-feedback');feedback.setAttribute('role','status');feedback.setAttribute('aria-live','polite');
+    input.addEventListener('change',async()=>{
+      if(WCMAdmin.busy)return;
+      const files=Array.from(input.files||[]);if(!files.length)return;
+      const target=form.elements.namedItem('videos'),existing=target.value.split('\n').filter(value=>value.trim());
+      if(existing.length+files.length>maxVideosPerProperty){feedback.textContent='A property can have up to 5 videos.';input.value='';return;}
+      if(files.some(file=>file.size>maxVideoSize)){feedback.textContent='Each video must be 50 MB or smaller.';input.value='';return;}
+      setBusy(true);let uploaded=0;
+      try{
+        for(const file of files){
+          feedback.textContent=`Uploading video ${uploaded+1} of ${files.length}…`;
+          const body=new FormData();body.append('video',file);
+          const result=await api.request('/admin/media/videos',{method:'POST',body});
+          target.value=[...target.value.split('\n').filter(value=>value.trim()),result.url].join('\n');
+          uploaded++;
+        }
+        feedback.textContent=`${uploaded===1?'Video uploaded':'Videos uploaded'}. Save or publish this property to show ${uploaded===1?'it':'them'} on the website.`;
+      }catch(error){feedback.textContent=`${uploaded?uploaded+' video(s) uploaded. ':''}${error.message}`;}
       finally{setBusy(false);input.value='';}
     });
     box.append(label,input,help,feedback);return box;
@@ -116,8 +149,8 @@
       kind=moduleName;current=item;onSaved=callback;clearErrors();
       document.querySelector('#editor').dataset.kind=kind;
       document.querySelector('#view').hidden=true;document.querySelector('#editor').hidden=false;
-      document.querySelector('#editor-title').textContent=`${item?'Edit':'Add'} ${kind==='properties'?'property':kind==='faqs'?'FAQ':'gallery item'}`;
-      document.querySelector('.preview-card').hidden=kind==='faqs';
+      document.querySelector('#editor-title').textContent=`${item?'Edit':'Add'} ${kind==='properties'?'property':kind==='faqs'?'FAQ':kind==='services'?'service':'gallery item'}`;
+      document.querySelector('.preview-card').hidden=!['properties','gallery'].includes(kind);
       const data=item||{sort_order:0,property_type:'house',status:'unknown',price:'Price on request'};
       const container=document.querySelector('#field-groups');container.replaceChildren();
       if(kind==='faqs')container.append(el('p',item?'Permanent ID: '+item.id:'A permanent FAQ ID is assigned on first save.','faq-reference'));
@@ -127,14 +160,15 @@
           const wrapper=el('div',null,'field'+(['textarea','lines'].includes(type)?' wide':''));
           const labelNode=el('label',label);labelNode.htmlFor='field-'+key;
           const input=el(type==='select'?'select':['textarea','lines'].includes(type)?'textarea':'input');input.name=key;input.id='field-'+key;input.required=!!required;
-          if(type==='select') extra.forEach(choice=>{const option=el('option',choice[0].toUpperCase()+choice.slice(1));option.value=choice;input.append(option);});
+          if(type==='select') extra.forEach(choice=>{const option=el('option',Array.isArray(choice)?choice[1]:choice[0].toUpperCase()+choice.slice(1));option.value=Array.isArray(choice)?choice[0]:choice;input.append(option);});
           else if(!['textarea','lines'].includes(type)) input.type=type;
           if(type==='checkbox') input.checked=!!data[key];else input.value=Array.isArray(data[key])?data[key].join('\n'):data[key]??'';
           if(type==='number'){input.min='0';input.step=['sort_order','bedrooms'].includes(key)?'1':'any';if(key==='sort_order')input.max='1000000';}
           if(key==='slug'){input.readOnly=!!item;input.pattern='[a-z0-9]+(-[a-z0-9]+)*';input.maxLength=120;}
           if(key==='image_url') input.placeholder='https://… or choose an image above';
           if(['images','image_url'].includes(key)) input.addEventListener('input',updatePreview);
-          if(!['select','checkbox','number'].includes(type))input.maxLength=key==='description'?10000:['images','image_alts','features'].includes(key)?65000:1000;
+          if(!['select','checkbox','number'].includes(type))input.maxLength=key==='description'?(kind==='services'?5000:10000):key==='icon'?32:['images','image_alts','features','videos'].includes(key)?65000:1000;
+          if(key==='title'&&kind==='services')input.maxLength=200;
           if(key==='answer'){input.maxLength=30000;input.rows=12;}
           if(key==='category'&&kind==='faqs')input.maxLength=200;
           const error=el('small',null,'field-error');error.id='error-'+key;error.hidden=true;input.setAttribute('aria-describedby',error.id);
@@ -143,7 +177,8 @@
           if(key==='status') wrapper.append(el('small','Only active properties appear in public listing cards.','field-hint'));
           wrapper.append(error);grid.append(wrapper);
         }
-        if(heading==='Photos'||kind==='gallery')fieldset.append(uploadControl());
+        if(heading==='Photos'||heading==='Photos and videos'||kind==='gallery')fieldset.append(uploadControl());
+        if(heading==='Photos and videos'&&kind==='properties')fieldset.append(videoUploadControl());
         fieldset.append(grid);container.append(fieldset);
       }
       document.querySelector('#editor-status').replaceChildren(badge(item?.publication_status||'draft'));
@@ -152,7 +187,7 @@
       const primary=el('button',published?'Save changes':'Save draft','button primary-save'+(published?'':' secondary'));primary.type='submit';primary.value=published?'published':'draft';actions.append(primary);
       const publish=el('button',published?'Unpublish':'Publish','button');publish.type=published?'button':'submit';publish.value='published';publish.id=published?'unpublish-item':'publish-item';
       if(published)publish.addEventListener('click',()=>save('draft',true));actions.append(publish);
-      const remove=document.querySelector('#delete-item');remove.hidden=!item;remove.textContent=kind==='properties'?'Delete property':kind==='faqs'?'Delete FAQ':'Delete gallery item';
+      const remove=document.querySelector('#delete-item');remove.hidden=!item;remove.textContent=kind==='properties'?'Delete property':kind==='faqs'?'Delete FAQ':kind==='services'?'Delete service':'Delete gallery item';
       updatePreview();document.querySelector('#editor-title').scrollIntoView({block:'start'});form.querySelector('input').focus();
     },
   };

@@ -23,7 +23,11 @@ if (galleryGrid) {
     WCM.get('/gallery').then(items=>{
         if(!Array.isArray(items)) throw new Error('Invalid gallery response');
         galleryGrid.replaceChildren();
-        if(!items.length) galleryGrid.append(galleryElement('p','','No gallery items have been published yet.'));
+        if(!items.length) {
+            const message=galleryElement('p','content-unavailable','No gallery items have been published yet.');
+            message.setAttribute('role','status');
+            galleryGrid.append(message);
+        }
         items.forEach((item,index)=>{
             const article=galleryElement('article','gallery-card');
             const button=galleryElement('button','gallery-open'); button.type='button'; button.setAttribute('aria-label','View '+item.title);
@@ -33,5 +37,9 @@ if (galleryGrid) {
             details.append(galleryElement('h3','',item.title),galleryElement('p','',item.caption));
             caption.append(galleryElement('span','gallery-number',String(index+1).padStart(2,'0')),details); article.append(button,caption); galleryGrid.append(article);
         });
-    }).catch(()=>{ galleryGrid.replaceChildren(galleryElement('p','','The gallery is temporarily unavailable. Please try again shortly or contact us.')); });
+    }).catch(()=>{
+        const message=galleryElement('p','content-unavailable','The gallery is temporarily unavailable. Please try again shortly or contact us.');
+        message.setAttribute('role','status');
+        galleryGrid.replaceChildren(message);
+    });
 }
