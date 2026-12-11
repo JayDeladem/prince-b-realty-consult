@@ -6,7 +6,7 @@ const vm=require('node:vm');
 const {JSDOM}=require('jsdom');
 const root=path.resolve(__dirname,'..');
 const prefix='https://jaydeladem.github.io/prince-b-realty-consult/';
-const api='https://prince-b-wcm-backend.onrender.com/api/v1';
+const api='https://api.princebrealty.com/api/v1';
 const localApi='http://127.0.0.1:3000/api/v1';
 const clone=value=>JSON.parse(JSON.stringify(value));
 function fixture(){

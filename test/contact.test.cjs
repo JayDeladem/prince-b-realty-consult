@@ -4,7 +4,7 @@ const fs=require('node:fs');
 const {JSDOM}=require('jsdom');
 for(const width of [390,1440]) test(`contact pending, success and retry at ${width}px`,async()=>{
  const dom=new JSDOM(fs.readFileSync('contact.html','utf8'),{url:'https://jaydeladem.github.io/prince-b-realty-consult/contact.html',runScripts:'outside-only'});
- const w=dom.window;w.innerWidth=width;w.AbortSignal=AbortSignal;w.WCM={apiBaseUrl:'https://prince-b-wcm-backend.onrender.com/api/v1'};
+ const w=dom.window;w.innerWidth=width;w.AbortSignal=AbortSignal;w.WCM={apiBaseUrl:'https://api.princebrealty.com/api/v1'};
  let resolve;let calls=0;w.fetch=(url,options)=>{calls++;assert.equal(url,w.WCM.apiBaseUrl+'/contact');assert.equal(options.method,'POST');assert.equal(options.headers['Content-Type'],'application/json');assert.deepEqual(JSON.parse(options.body),{name:'Visitor',phone:'0540179637',email:'visitor@example.com',message:'Hello team'});assert.equal(options.credentials,'omit');return new Promise(r=>resolve=r);};
  w.HTMLDialogElement.prototype.showModal=function(){this.open=true;};
  w.HTMLDialogElement.prototype.close=function(){this.open=false;this.dispatchEvent(new w.Event('close'));};

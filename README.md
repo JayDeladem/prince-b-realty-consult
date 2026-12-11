@@ -8,7 +8,7 @@ an existing branch-based Pages deployment.
 - Public website: https://jaydeladem.github.io/prince-b-realty-consult/
 - Staff sign in: https://jaydeladem.github.io/prince-b-realty-consult/admin/login.html
 - Staff dashboard: https://jaydeladem.github.io/prince-b-realty-consult/admin/index.html
-- WCM API: https://prince-b-wcm-backend.onrender.com/api/v1
+- WCM API: https://api.princebrealty.com/api/v1
 - Backend source: https://github.com/Sir-Ob-00/prince-b-wcm-backend
 
 ## API and frontend configuration
@@ -73,7 +73,7 @@ those browsers need a permitted site exception or a same-site/custom-domain setu
 No bearer token is written to localStorage and no CSRF protection is removed.
 
 Render settings remain in the backend service: `NODE_ENV=production`, its existing
-`DATABASE_URL` and `SESSION_SECRET`, `PUBLIC_API_URL=https://prince-b-wcm-backend.onrender.com`,
+`DATABASE_URL` and `SESSION_SECRET`, `PUBLIC_API_URL=https://api.princebrealty.com`,
 `PUBLIC_SITE_URL=https://jaydeladem.github.io/prince-b-realty-consult/`, and
 `CORS_ORIGINS=https://jaydeladem.github.io` (optionally explicitly allowed local origins).
 Before publishing this frontend update, deploy the backend services API and run
@@ -90,7 +90,7 @@ npm.cmd run preview
 
 Open http://127.0.0.1:8765/prince-b-realty-consult/ or its `admin/login.html` page.
 On localhost, the frontend uses the WCM API at `http://127.0.0.1:3000/api/v1`.
-GitHub Pages uses the deployed WCM API at `https://prince-b-wcm-backend.onrender.com/api/v1`.
+GitHub Pages uses the deployed WCM API at `https://api.princebrealty.com/api/v1`.
 Allow the exact preview origin in the local backend's CORS configuration. No Python
 server is required.
 

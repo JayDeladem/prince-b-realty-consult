@@ -4,7 +4,7 @@ window.WCM = {
     isLocal: ['127.0.0.1', 'localhost'].includes(window.location.hostname),
     apiBaseUrl: ['127.0.0.1', 'localhost'].includes(window.location.hostname)
         ? 'http://127.0.0.1:3000/api/v1'
-        : 'https://prince-b-wcm-backend.onrender.com/api/v1',
+        : 'https://api.princebrealty.com/api/v1',
     chatUrl: ['127.0.0.1', 'localhost'].includes(window.location.hostname)
         ? 'http://127.0.0.1:8000/chat'
         : 'https://property-chatbot-89ed.onrender.com/chat',

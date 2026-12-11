@@ -1,5 +1,5 @@
 const SITE = 'https://jaydeladem.github.io/prince-b-realty-consult/';
-const API = 'https://prince-b-wcm-backend.onrender.com/api/v1';
+const API = 'https://api.princebrealty.com/api/v1';
 const pages = {
   'index.html': ['Real Estate & Property Consultancy in Ghana | Prince B Realty Consult', 'Buy, sell and invest in Ghana with Prince B Realty Consult. Property valuation, registration and mortgage brokerage from our office at Ashaiman Roundabout.', 'images/hero.avif'],
   'about.html': ['About Our Ghana Property Consultancy | Prince B Realty Consult', 'Meet Prince B Realty Consult, based at Ashaiman Roundabout, Greater Accra. Professional guidance to buy, sell, register and invest in property in Ghana.', 'images/office.avif'],
