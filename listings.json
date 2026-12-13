@@ -18,10 +18,10 @@
       "Parking space"
     ],
     "images": [
-      "images/hse2.avif",
-      "images/bed4.avif",
-      "images/bed2.avif",
-      "images/bed1.webp"
+      "https://res.cloudinary.com/r2mehwb9/image/upload/v1797171644/prince-b/frontend/hse2.avif.avif",
+      "https://res.cloudinary.com/r2mehwb9/image/upload/v1797171609/prince-b/frontend/bed4.avif.avif",
+      "https://res.cloudinary.com/r2mehwb9/image/upload/v1797171601/prince-b/frontend/bed2.avif.avif",
+      "https://res.cloudinary.com/r2mehwb9/image/upload/v1797171599/prince-b/frontend/bed1.webp.webp"
     ],
     "bathrooms": null,
     "area_sqft": 1600,
@@ -46,10 +46,10 @@
       "Secure parking"
     ],
     "images": [
-      "images/a5.jpeg",
-      "images/a8.jpeg",
-      "images/a7.jpeg",
-      "images/a6.jpeg"
+      "https://res.cloudinary.com/r2mehwb9/image/upload/v1797171589/prince-b/frontend/a5.jpeg.jpg",
+      "https://res.cloudinary.com/r2mehwb9/image/upload/v1797171594/prince-b/frontend/a8.jpeg.jpg",
+      "https://res.cloudinary.com/r2mehwb9/image/upload/v1797171593/prince-b/frontend/a7.jpeg.jpg",
+      "https://res.cloudinary.com/r2mehwb9/image/upload/v1797171592/prince-b/frontend/a6.jpeg.jpg"
     ],
     "bathrooms": null,
     "area_sqft": 900,
@@ -74,9 +74,9 @@
       "Contact us for documentation details"
     ],
     "images": [
-      "images/property-12.jpg",
-      "images/land.avif",
-      "images/property-24.jpg"
+      "https://res.cloudinary.com/r2mehwb9/image/upload/v1797171735/prince-b/frontend/property-12.jpg.jpg",
+      "https://res.cloudinary.com/r2mehwb9/image/upload/v1797171646/prince-b/frontend/land.avif.avif",
+      "https://res.cloudinary.com/r2mehwb9/image/upload/v1797171741/prince-b/frontend/property-24.jpg.jpg"
     ],
     "bathrooms": null,
     "area_sqft": null,

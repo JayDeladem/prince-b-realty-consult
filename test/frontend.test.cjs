@@ -145,7 +145,10 @@ test('launcher welcomes first-time visitors, supports dismissal and stays quiet 
  assert.equal(p.doc.querySelectorAll('.chat-portraits img').length,3);
  for(const image of p.doc.querySelectorAll('.chat-portraits img')){
   assert.equal(image.alt,'');
-  assert(fs.existsSync(path.join(root,new URL(image.src).pathname.slice('/prince-b-realty-consult/'.length))));
+  const url=new URL(image.src);
+  assert.equal(url.protocol,'https:');
+  assert.equal(url.hostname,'res.cloudinary.com');
+  assert.match(url.pathname,/\/image\/upload\/.*\/prince-b\/frontend\/prinbot-customer(?:-[23])?\.png\.png$/);
  }
  const pause=p.doc.querySelector('.chat-slideshow-toggle');pause.click();
  assert.equal(pause.getAttribute('aria-pressed'),'true');
@@ -181,7 +184,7 @@ test('admin HTML and every local asset resolve under the GitHub Pages project pa
 test('WCM and PrinBot select local endpoints on localhost and deployed endpoints on GitHub Pages',async()=>{
  for(const [url,expected,expectedChat] of [
   ['http://127.0.0.1:8765/prince-b-realty-consult/',localApi,'http://127.0.0.1:8000/chat'],
-  ['https://jaydeladem.github.io/prince-b-realty-consult/',api,'https://property-chatbot-89ed.onrender.com/chat'],
+  ['https://jaydeladem.github.io/prince-b-realty-consult/',api,'https://chatbot.princebrealty.com/chat'],
  ]){
   const dom=new JSDOM('',{url,runScripts:'outside-only'});
   const calls=[];
@@ -287,7 +290,7 @@ test('public properties, filters, details, gallery, FAQ preview and PrinBot keep
  p.doc.querySelector('.chat-launcher').click();assert.equal(p.doc.querySelector('.chat-starter'),null);p.doc.querySelector('.chat-composer input').value='Show me houses for sale';submit(p,p.doc.querySelector('.chat-form'));await wait(()=>p.doc.querySelector('.chat-messages').textContent.includes('PrinBot still connected'));p.dom.window.close();
  const detail=await page('property-details.html',state,'?id=house-1');await wait(()=>!detail.doc.querySelector('#property-details-content').hidden);assert.equal(detail.doc.querySelector('#detail-price').textContent,'GH₵ 850,000');assert.equal(detail.doc.querySelector('.property-status').textContent,'FOR SALE');assert.equal(detail.doc.querySelectorAll('#property-video-list video').length,1);assert.equal(detail.doc.querySelector('#property-video-list video').controls,true);detail.dom.window.close();
  const rentalDetail=await page('property-details.html',state,'?id=apartment-1');await wait(()=>!rentalDetail.doc.querySelector('#property-details-content').hidden);assert.equal(rentalDetail.doc.querySelector('.property-status').textContent,'FOR RENT');rentalDetail.dom.window.close();
- const gallery=await page('gallery.html',state);await wait(()=>gallery.doc.querySelectorAll('.gallery-card').length===6);assert(gallery.doc.querySelector('.gallery-card img').src.startsWith(prefix+'images/'));gallery.dom.window.close();
+ const gallery=await page('gallery.html',state);await wait(()=>gallery.doc.querySelectorAll('.gallery-card').length===6);assert.equal(gallery.doc.querySelector('.gallery-card img').src,require('../content/cloudinary-images.json')[prefix+'images/a11.jpeg']);gallery.dom.window.close();
  const services=await page('services.html',state);await wait(()=>services.doc.querySelectorAll('.full-service-card').length===2);assert.equal(services.doc.querySelector('.full-service-card h3').textContent,'Property Valuation');assert(state.calls.some(call=>call.url===api+'/services'));services.dom.window.close();
  const home=await page('index.html',state);assert.equal(home.doc.querySelectorAll('[data-faqs=featured] .faq-item').length,5);await wait(()=>home.doc.querySelectorAll('#home-services-list .service-card').length===2);assert.equal(home.doc.querySelector('#home-services-list .service-card h3').textContent,'Property Valuation');assert(state.calls.some(call=>call.url===api+'/services'));home.dom.window.close();
  const faq=await page('faq.html',state,'#faq-24');assert(faq.doc.getElementById('faq-24').open);faq.dom.window.close();

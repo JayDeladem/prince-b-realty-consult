@@ -60,7 +60,7 @@ catalogueReady.then(records => {
 // PrinBot keeps conversation state in memory and uses the existing FastAPI contract.
 function botAvatar() {
     const avatar = element('img', 'chat-avatar');
-    avatar.src = 'images/prinbot.svg'; avatar.alt = ''; avatar.setAttribute('aria-hidden', 'true');
+    avatar.src = 'https://res.cloudinary.com/r2mehwb9/image/upload/v1797171717/prince-b/frontend/prinbot.svg.svg'; avatar.alt = ''; avatar.setAttribute('aria-hidden', 'true');
     return avatar;
 }
 function iconButton(className, label, symbol) {
@@ -78,7 +78,7 @@ panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-labelledby', 'pri
 const header = element('div', 'chat-header');
 const portraits = element('div', 'chat-portraits'); portraits.setAttribute('aria-hidden', 'true');
 ['prinbot-customer.png', 'prinbot-customer-2.png', 'prinbot-customer-3.png'].forEach(filename => {
-    const portrait = element('img', 'chat-portrait'); portrait.src = 'images/' + filename;
+    const portrait = element('img', 'chat-portrait'); portrait.src = {"prinbot-customer-2.png":"https://res.cloudinary.com/r2mehwb9/image/upload/v1797171656/prince-b/frontend/prinbot-customer-2.png.png","prinbot-customer-3.png":"https://res.cloudinary.com/r2mehwb9/image/upload/v1797171666/prince-b/frontend/prinbot-customer-3.png.png","prinbot-customer.png":"https://res.cloudinary.com/r2mehwb9/image/upload/v1797171703/prince-b/frontend/prinbot-customer.png.png"}[filename];
     portrait.alt = ''; portrait.decoding = 'async'; portraits.append(portrait);
 });
 const heading = element('div', 'chat-heading');

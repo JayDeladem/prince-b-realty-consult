@@ -45,7 +45,9 @@ function fingerprint(records) {
 async function getJson(route) {
   const response = await fetch(API + route, {headers:{Accept:'application/json'}, signal:AbortSignal.timeout(60000), cache:'no-store'});
   check(response.ok, `WCM ${route} returned HTTP ${response.status}`);
-  return response.json();
+  const legacyImages=require('../content/cloudinary-images.json');
+  const data=await response.json();
+  return JSON.parse(JSON.stringify(data), (key,value)=>typeof value==='string'?(legacyImages[value]||value):value);
 }
 async function fetchProperties(get = getJson) {
   const records = published(await get('/properties'));
@@ -109,7 +111,7 @@ async function build({get = getJson, output = OUTPUT} = {}) {
   const faqs = publicContent.validateFAQs(await get('/faqs'));
   await fs.rm(STAGING, {recursive:true, force:true}); await fs.mkdir(STAGING);
   // Explicit allowlist: never ship the checkout, backend remnants or secrets.
-  for (const directory of ['admin','css','js','images']) await fs.cp(path.join(ROOT, directory), path.join(STAGING, directory), {recursive:true, dereference:false, filter:async source => !(await fs.lstat(source)).isSymbolicLink()});
+  for (const directory of ['admin','css','js']) await fs.cp(path.join(ROOT, directory), path.join(STAGING, directory), {recursive:true, dereference:false, filter:async source => !(await fs.lstat(source)).isSymbolicLink()});
   const template = await fs.readFile(path.join(ROOT, 'property-details.html'), 'utf8');
   const routes = Object.create(null);
   for (const p of records) {

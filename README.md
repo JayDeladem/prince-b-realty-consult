@@ -24,7 +24,7 @@ snapshot. Services include reviewed company information and can refresh from Ren
 when that endpoint is available.
 Images retain their existing HTTPS/project-relative paths. On localhost, PrinBot
 posts to `http://127.0.0.1:8000/chat`; GitHub Pages continues to use the separately
-deployed service at `https://property-chatbot-89ed.onrender.com/chat`.
+deployed service at `https://chatbot.princebrealty.com/chat`.
 
 ## Static admin routing
 

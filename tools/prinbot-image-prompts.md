@@ -1,8 +1,8 @@
 # PrinBot header portraits
 
 Generated with the built-in image generation tool, with transparent background enabled.
-The existing `images/prinbot-customer.png` is retained. New original fictional customer
-portraits are saved as `images/prinbot-customer-2.png` and `images/prinbot-customer-3.png`.
+The existing `https://res.cloudinary.com/r2mehwb9/image/upload/v1797171703/prince-b/frontend/prinbot-customer.png.png` is retained. New original fictional customer
+portraits are saved as `https://res.cloudinary.com/r2mehwb9/image/upload/v1797171656/prince-b/frontend/prinbot-customer-2.png.png` and `https://res.cloudinary.com/r2mehwb9/image/upload/v1797171666/prince-b/frontend/prinbot-customer-3.png.png`.
 
 ## Portrait 2 prompt
 
